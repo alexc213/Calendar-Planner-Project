@@ -1,0 +1,137 @@
+body {
+  display: flex;
+  margin-top: 50px;
+  justify-content: space-between;
+  background-color: #FFFCFF;
+}
+button {
+  width: 75px;
+  cursor: pointer;
+  box-shadow: 0px 0px 2px gray;
+  border: none;
+  outline: none;
+  padding: 5px;
+  border-radius: 5px;
+  color: white;
+}
+
+#header {
+  padding: 10px;
+  color: #d36c6c;
+  font-size: 26px;
+  font-family: sans-serif;
+  display: flex;
+  justify-content: space-between;
+}
+#header button {
+  background-color:#92a1d1;
+}
+#eventsContainer {
+  width: 350px;
+  display: flex;
+  flex-direction: column;
+}
+#weatherContainer {
+  width: 350px;
+  display: flex;
+  flex-direction: column;
+}
+#calendarContainer {
+  width: 770px;
+}
+#weekdays {
+  width: 100%;
+  display: flex;
+  color: #247BA0;
+}
+#weekdays div {
+  width: 100px;
+  padding: 10px;
+}
+#calendar {
+  width: 100%;
+  margin: auto;
+  display: flex;
+  flex-wrap: wrap;
+}
+.day {
+  width: 100px;
+  padding: 10px;
+  height: 100px;
+  cursor: pointer;
+  box-sizing: border-box;
+  background-color: white;
+  margin: 5px;
+  box-shadow: 0px 0px 3px #CBD4C2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.day:not(.empty):hover {
+  background-color: #e8faed;
+}
+
+.day + #today {
+  background-color:#e8f4fa;
+}
+.event {
+  width: 100%;
+  font-size: 25px;
+  padding: 5px;
+  background-color: #e25656;
+  color: white;
+  border-radius: 5px;
+  margin-bottom: 15px;
+  overflow-wrap: break-word;
+  display: flex;
+  justify-content: space-between;
+}
+
+.eventPreview {
+  font-size: 10px;
+  padding: 3px;
+  background-color: #58bae4;
+  color: white;
+  border-radius: 5px;
+  max-height: 55px;
+  overflow: hidden;
+}
+.empty {
+  cursor: default;
+  background-color: #FFFCFF;
+  box-shadow: none;
+}
+
+#errorMessage {
+  color:red;
+}
+#titleDiv {
+  margin-bottom: 15px;
+}
+#eventTitleInput {
+  padding: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 3px;
+  outline: none;
+  border: none;
+  box-shadow: 0px 0px 3px gray;
+}
+#eventTitleInput.error {
+  border: 2px solid red;
+}
+#eventTime {
+  margin-bottom: 15px;
+}
+#cancel {
+  background-color: #d36c6c;
+}
+.delete {
+  background-color: #d36c6c; 
+}
+#save, #close {
+  background-color: #92a1d1;
+}
+#eventText {
+  font-size: 14px;
+}
