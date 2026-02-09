@@ -9,8 +9,29 @@ const calendar = document.getElementById('calendar');
 const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const weekdays = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']
 
+function initialize() {
+    loadDay(null);
+    document.getElementById('next').addEventListener('click', () => {
+        monthIndex++;
+        if (addingEvent) {
+            closeEvent();
+        }
+        currentDate = null;
+        loadDay(currentDate);
+    });
 
-function load() {
+    document.getElementById('back').addEventListener('click', () => {
+        monthIndex--;
+        if (addingEvent) {
+            closeEvent();
+        }
+        currentDate = null;
+        loadDay(currentDate);
+    });
+    document.getElementById('newEvent').addEventListener('click', addEvent);
+}
+
+function loadCalendar() {
     if (currentDate) {
         document.getElementById('eventsTitle').innerText = `Events on ${currentDate}`;
     } else {
@@ -18,7 +39,6 @@ function load() {
     }
     
     const date = new Date();
-
     if (monthIndex !== 0) {
         date.setMonth(new Date().getMonth() + monthIndex);
     }
@@ -28,15 +48,15 @@ function load() {
     const year = date.getFullYear();
 
     const numDays = new Date(year, month + 1, 0).getDate();
-
     const emptyDays = new Date(year, month, 1).getDay();
 
-    document.getElementById('monthTitle').innerText = months[month] + ' ' + year;
+    document.getElementById('monthTitle').innerText = `${months[month]} ${year}`;
 
     calendar.innerHTML = '';
     for (let i = 1; i <= emptyDays + numDays; i++) {
         const dayElement = document.createElement('div');
         dayElement.classList.add('day');
+
         const dateStr = `${month + 1}/${i - emptyDays}/${year}`;
         if (i > emptyDays) {
             dayElement.innerText = i - emptyDays;
@@ -65,14 +85,8 @@ function load() {
         calendar.appendChild(dayElement);
     }
 }
-// to do 
-// change css
-// noevent css
-//
+
 function loadDay(date) {
-    for (let i = 0; i<document.getElementsByClassName('event').length; i++) {
-        document.getElementById('eventsContainer').removeChild(document.getElementsByClassName('event')[i]);
-    }
     let allEvents = document.getElementsByClassName('event');
 
     while (allEvents[0]) {
@@ -88,19 +102,19 @@ function loadDay(date) {
         document.getElementById('eventsContainer').removeChild(noEventsMessage);
     }
 
-    const noWeatherMessage = document.getElementById('noWeather')
-    if (noWeatherMessage) {
-        document.getElementById('weatherContainer').removeChild(noWeatherMessage);
-    }
-
     const search = document.getElementById('searchContainer')
     if (search) {
         document.getElementById('weatherContainer').removeChild(search);
     }
 
+    let allWeather = document.getElementsByClassName('weatherBlock');
+    while (allWeather[0]) {
+        document.getElementById('weatherContainer').removeChild(allWeather[0]);
+    }
 
-    let noWeather = document.createElement('div');
-    noWeather.id = 'noWeather';
+    
+
+    let message = '';
 
     if (date) {
         currentDate = date;
@@ -110,6 +124,7 @@ function loadDay(date) {
         if (dateElement) {
             for (let i = 0; i<dateElement.daysEvents.length; i++) {
                 let newEvent = document.createElement('div');
+                newEvent.classList.add('event');
                 if (dateElement.daysEvents[i].time) {
                     let separateTime = dateElement.daysEvents[i].time.split(':');
                     let hours = parseInt(separateTime[0],10);
@@ -123,8 +138,7 @@ function loadDay(date) {
                 } else {
                     newEvent.innerText = `${dateElement.daysEvents[i].title}`;
                 }
-                newEvent.classList.add('event');
-
+                
                 let deleteButton = document.createElement('button');
                 deleteButton.innerText = 'Delete';
                 deleteButton.classList.add('delete');
@@ -133,20 +147,19 @@ function loadDay(date) {
 
                 document.getElementById('eventsContainer').appendChild(newEvent);
             }
+        } else {
+            displayEventsError('No events for today!');
         }
 
 
         const today = new Date();
         const currDate = new Date(date);
         const difference = Math.floor((currDate-today)/(1000 * 60 * 60 * 24))+1;
-        console.log(difference);
 
         if (difference<0) {
-            noWeather.classList.add('empty');
-            noWeather.innerText = 'No weather data for previous days!';
-        } else if (difference>=16) {
-            noWeather.classList.add('empty');
-            noWeather.innerText = 'No reliable data beyond 16 days!';
+            message = 'No weather data for previous days!';
+        } else if (difference>=6) {
+            message = 'No data beyond 6 days!';
         } else {
             const searchContainer = document.createElement('div');
             searchContainer.id = 'searchContainer';
@@ -159,56 +172,35 @@ function loadDay(date) {
             const searchButton = document.createElement('button');
             searchButton.id = 'submit';
             searchButton.innerText = 'Submit';
-            searchButton.addEventListener('click', processCity);
+            searchButton.addEventListener('click', () => processCity(difference));
 
             searchContainer.appendChild(searchBar);
             searchContainer.appendChild(searchButton);
 
             weatherContainer.appendChild(searchContainer);
 
-            noWeather.classList.add('empty');
-            noWeather.innerText = 'Enter a city for the forecast!';
+            message = 'Enter a city for the forecast!';
+
+            if (currentCity) {
+                message = '';
+                searchBar.value = currentCity;
+                processCity(difference);
+            } 
         }
 
     } else {
-        let noEvents = document.createElement('div');
-        noEvents.id = 'noEvents';
-        noEvents.classList.add('empty');
-        noEvents.innerText = 'Click on a day to see the events!';
-        document.getElementById('eventsContainer').appendChild(noEvents);
+        displayEventsError('Click on a day to see the events!');
 
-        
-        noWeather.classList.add('empty');
-        noWeather.innerText = 'Click on a day to see the weather!';
+        message = 'Click on a day to see the weather!';
     }
-    document.getElementById('weatherContainer').appendChild(noWeather);
-    load()
-}
-
-function initialize() {
-    loadDay(null);
-    document.getElementById('next').addEventListener('click', () => {
-        monthIndex++;
-        if (addingEvent) {
-            closeEvent();
-        }
-        currentDate = null;
-        loadDay(currentDate);
-    });
-
-    document.getElementById('back').addEventListener('click', () => {
-        monthIndex--;
-        if (addingEvent) {
-            closeEvent();
-        }
-        currentDate = null;
-        loadDay(currentDate);
-    });
-    document.getElementById('newEvent').addEventListener('click', addEvent);
+    displayWeatherError(message);
+    loadCalendar();
 }
 
 function addEvent() {
     if (!addingEvent && currentDate) {
+        displayEventsError(null);
+
         const eventContainer = document.createElement('div');
         eventContainer.id = 'eventPrompt';
 
@@ -256,7 +248,7 @@ function addEvent() {
         document.getElementById('eventsContainer').appendChild(eventContainer);
         addingEvent = true;
         currentEvent = eventContainer;
-        load();
+        loadCalendar();
     }
 }
 
@@ -279,21 +271,18 @@ function saveEvent() {
                 minutes += eventTime.value.split(':')[0]*60;
                 minutes += parseInt(eventTime.value.split(':')[1]);
             }
-            console.log(minutes);
             for (let i = 0; i<dateElement.daysEvents.length; i++) {
                 let compareMinutes = 0;
                 if (dateElement.daysEvents[i].time) {
                     compareMinutes += dateElement.daysEvents[i].time.split(':')[0]*60;
                     compareMinutes += parseInt(dateElement.daysEvents[i].time.split(':')[1]);
                 }
-                console.log(compareMinutes);
                 if (minutes>=compareMinutes) {
                     index++;
                 } else {
                     break;
                 }
             }
-            console.log(index);
             dateElement.daysEvents.splice(index,0,{
                 time: eventTime.value,
                 title: eventTitleInput.value,
@@ -358,7 +347,10 @@ function closeEvent() {
     document.getElementById('eventsContainer').removeChild(currentEvent);
     currentEvent = null;
     addingEvent = false;
-    load();
+    if (document.getElementsByClassName('event').length === 0) {
+        displayEventsError('No events for today!');
+    }
+    loadCalendar();
 }
 
 function deleteEvent(eventToDelete) {
@@ -376,25 +368,126 @@ function deleteEvent(eventToDelete) {
 
     let dateElement = events.find(e => e.date === currentDate);
     dateElement.daysEvents.splice(index,1);
+
+    if (dateElement.daysEvents.length === 0) {
+        events = events.filter(e => e !== dateElement);
+        displayEventsError('No events for today!');
+    }
     localStorage.setItem('events',JSON.stringify(events));
-    load();
+    loadCalendar();
 }
 
-function processCity() {
+function displayEventsError(errorMessage) {
+    const noEventsMessage = document.getElementById('noEvents')
+    if (noEventsMessage) {
+        document.getElementById('eventsContainer').removeChild(noEventsMessage);
+    }
+    if (errorMessage) {
+        let noEvents = document.createElement('div');
+        noEvents.id = 'noEvents';
+        noEvents.classList.add('noData');
+        noEvents.innerText = errorMessage;
 
+        document.getElementById('eventsContainer').appendChild(noEvents);
+    }
+    
 }
-function loadWeatherData(city) {
-    const key = '0ab78e4b33e61ca82b028b4133ce80f8';
-    const url = `api.openweathermap.org/data/2.5/forecast/daily?q=${city}&cnt=16&appid=${key}`;
 
-    const response = fetch(url);
+async function processCity(futureDays) {
+    let citySearch = document.getElementById('citySearch');
 
-    if (!response.ok) {
+    citySearch.classList.remove('error');
+    if (citySearch.value) {
+        try {
+            const key = '0ab78e4b33e61ca82b028b4133ce80f8';
+            const url = `https://api.openweathermap.org/data/2.5/forecast?q=${citySearch.value}&units=imperial&appid=${key}`;
 
-    } 
-
-    return response.json();
+            const data = await fetch(url);
+            if (!data.ok) {
+                throw new Error('Could not fetch weather data');
+            }
+            currentCity = citySearch.value;
+            displayWeatherError(null);
+            const jsonData = await data.json();
+            const date = new Date();
+            date.setDate(date.getDate() + futureDays);
+            displayWeatherData(jsonData,`${date.getMonth() + 1}/${date.getDate()}/${date.getFullYear()})}`);
+        } catch (error) {
+            console.log(error);
+            displayWeatherError(error);
+        }
+    } else {
+        citySearch.classList.add('error');
+        displayWeatherError('Enter a city');
+    }
 }
+
+function displayWeatherData(data,date) {
+    let allWeather = document.getElementsByClassName('weatherBlock');
+
+    while (allWeather[0]) {
+        document.getElementById('weatherContainer').removeChild(allWeather[0]);
+    }
+    for (let i = 0; i<data.list.length; i++) {
+        let apiDate = new Date(data.list[i].dt * 1000);
+        let apiStr = `${apiDate.getMonth() + 1}/${apiDate.getDate()}/${apiDate.getFullYear()})}`
+        if (apiStr === date) {
+            const weatherBlock = document.createElement('div');
+            weatherBlock.classList.add('weatherBlock');
+
+            const location = document.createElement('h3');
+            location.innerText = `${data.city.name} ${apiDate.toLocaleDateString('en-US',{
+                hour: 'numeric',
+                minute: '2-digit',
+                hour12: true
+            })}:`;
+
+            const temperature = document.createElement('p');
+            temperature.innerText = `${Math.round(data.list[i].main.temp)} °F`;
+
+            const description = document.createElement('p');
+            description.innerText = data.list[i].weather[0].description;
+            const precipitationProb = document.createElement('p');
+            precipitationProb.innerText = `Precipitation Probability: ${data.list[i].pop*100}%`;
+
+            const moreInfoDiv = document.createElement('div');
+            const humidity = document.createElement('span');
+            humidity.innerText = `Humidity: ${data.list[i].main.humidity}%`;
+            const windSpeed = document.createElement('span');
+            windSpeed.innerText = `Wind Speed: ${data.list[i].wind.speed}mph`;
+
+            moreInfoDiv.appendChild(humidity);
+            moreInfoDiv.appendChild(windSpeed);
+
+            weatherBlock.appendChild(location);
+            weatherBlock.appendChild(temperature);
+            weatherBlock.appendChild(description);
+            weatherBlock.appendChild(precipitationProb);
+            weatherBlock.appendChild(moreInfoDiv);
+
+            document.getElementById('weatherContainer').appendChild(weatherBlock);
+        }
+    }
+    loadCalendar();
+}
+
+function displayWeatherError(errorMessage) {
+    const noWeatherMessage = document.getElementById('noWeather')
+    if (noWeatherMessage) {
+        document.getElementById('weatherContainer').removeChild(noWeatherMessage);
+    }
+    if (errorMessage) {
+        let noWeather = document.createElement('div');
+        noWeather.id = 'noWeather';
+        noWeather.classList.add('noData');
+        noWeather.innerText = errorMessage;
+
+        document.getElementById('weatherContainer').appendChild(noWeather);
+    }
+    
+}
+
+
 
 initialize();
-load()
+loadCalendar()
