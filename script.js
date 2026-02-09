@@ -399,7 +399,6 @@ async function processCity(futureDays) {
     citySearch.classList.remove('error');
     if (citySearch.value) {
         try {
-            const key = '0ab78e4b33e61ca82b028b4133ce80f8';
             const url = `https://api.openweathermap.org/data/2.5/forecast?q=${citySearch.value}&units=imperial&appid=${key}`;
 
             const data = await fetch(url);
